@@ -888,10 +888,13 @@ body[data-view="galeria"] {
 .cycle-slide {
   height: 100%;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: clamp(28px, 4.5vh, 52px);
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  column-gap: clamp(28px, 4vw, 64px);
+  align-items: end;
+  /* Reserva inferior: separa text i imatges del menu fix de la cantonada */
+  padding-bottom: clamp(76px, 13vh, 124px);
+  box-sizing: border-box;
   transition: opacity 240ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
@@ -920,12 +923,10 @@ body[data-view="galeria"] {
   transition: none;
 }
 
+/* Bloc d'imatges 2x2: columna dreta del slide */
 .cycle-top {
-  display: grid;
-  grid-template-columns: clamp(200px, 28vw, 340px) 1fr;
-  align-items: start;
-  gap: clamp(16px, 2.5vw, 36px);
-  padding-top: clamp(8px, 1.6vh, 20px);
+  grid-column: 2;
+  grid-row: 1;
 }
 
 .cycle-tag {
@@ -933,20 +934,19 @@ body[data-view="galeria"] {
 }
 
 .cycle-strip-viewport {
-  grid-column: 2;
   width: 100%;
   overflow: hidden;
 }
 
 .cycle-strip-track {
-  display: flex;
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: clamp(10px, 1vw, 16px);
 }
 
 .cycle-tile {
-  flex: 0 0 calc((100% - 3 * clamp(10px, 1vw, 16px)) / 4);
-  aspect-ratio: 1.05 / 1;
+  /* Horitzontal, mateixa proporció que el carrusel de pel·lícules (16:9) */
+  aspect-ratio: 16 / 9;
   border-radius: 0;
   overflow: hidden;
   background-color: #E2DFD2;
@@ -972,20 +972,17 @@ body[data-view="galeria"] {
   filter: grayscale(100%);
 }
 
+/* Bloc de text: columna esquerra, alineat a la segona fila d'imatges (avall) */
 .cycle-bottom {
-  display: grid;
-  grid-template-columns: clamp(200px, 28vw, 340px) 1fr;
-  align-items: start;
-  gap: clamp(16px, 2.5vw, 36px);
-  padding-bottom: clamp(6px, 1.2vh, 16px);
+  grid-column: 1;
+  grid-row: 1;
 }
 
 .cycle-copy {
-  grid-column: 2;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: flex-start;
-  gap: clamp(28px, 4.5vw, 72px);
+  gap: clamp(18px, 3vh, 30px);
 }
 
 .cycle-title {
@@ -1034,17 +1031,8 @@ body[data-view="galeria"] {
   white-space: pre-line;
 }
 
-.cycle-slide[data-cycle-id="cicle-01"] .cycle-description {
-  padding-top: clamp(3px, 0.42vw, 6px);
-}
-
-.cycle-slide[data-cycle-id="cicle-02"] .cycle-description {
-  padding-top: clamp(9px, 1.1vw, 16px);
-}
-
-.cycle-slide[data-cycle-id="cicle-03"] .cycle-description {
-  padding-top: clamp(10px, 1.25vw, 18px);
-}
+/* L'enquadernat del text amb el títol ja no cal ajustar-lo:
+   amb el layout 2x2 el text va sota el títol, alineat a l'esquerra. */
 
 .cycle-nav-arrow {
   position: absolute;
@@ -1066,11 +1054,13 @@ body[data-view="galeria"] {
 }
 
 .cycle-nav-prev {
-  left: clamp(12px, 1.8vw, 24px);
+  /* Centrades a la franja entre el contingut i el marc degradat:
+     amplada de franja = padding del contingut; amplada fletxa = 44px */
+  left: calc((clamp(44px, 5vw, 84px) - 44px) / 2);
 }
 
 .cycle-nav-next {
-  right: clamp(12px, 1.8vw, 24px);
+  right: calc((clamp(44px, 5vw, 84px) - 44px) / 2);
 }
 
 .cycle-nav-arrow:hover {
@@ -1117,34 +1107,24 @@ body[data-view="galeria"] {
     height: auto;
   }
 
-  .cycle-top {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .cycle-strip-viewport {
-    grid-column: 1;
+  .cycle-slide {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: clamp(20px, 3.4vh, 30px);
+    padding-bottom: clamp(24px, 6vh, 56px);
   }
 
   .cycle-strip-track {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(240px, 72vw);
     overflow-x: auto;
     padding-bottom: 8px;
   }
 
-  .cycle-tile {
-    flex: 0 0 160px;
-  }
-
-  .cycle-bottom {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    margin-top: 20px;
-  }
-
   .cycle-copy {
-    grid-column: 1;
-    flex-direction: column;
-    align-items: flex-start;
     gap: 12px;
   }
 
@@ -1153,13 +1133,8 @@ body[data-view="galeria"] {
     display: none;
   }
 
-  .cycle-nav-prev {
-    left: 8px;
-  }
-
-  .cycle-nav-next {
-    right: 8px;
-  }
+  /* Les fletxes ja es centren soles a la franja: el calc() de .cycle-nav-prev/next
+     dona 0 quan el padding del contingut és el mínim (44px) */
 
   .movies-index {
     top: auto;
@@ -2072,14 +2047,15 @@ body[data-view="galeria"] {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(72px, 11vh, 108px) var(--home-margin-x) clamp(64px, 10vh, 92px);
+  /* Més aire entre els elements i el marc degradat */
+  padding: clamp(84px, 13vh, 120px) clamp(64px, 7vw, 120px) clamp(76px, 12vh, 110px);
   box-sizing: border-box;
 }
 
 .sobre-layout {
-  width: min(1160px, 100%);
+  width: min(1020px, 100%);
   display: grid;
-  grid-template-columns: minmax(220px, 0.38fr) minmax(420px, 0.62fr);
+  grid-template-columns: minmax(200px, 0.38fr) minmax(380px, 0.62fr);
   gap: clamp(36px, 7vw, 110px);
   align-items: start;
 }
@@ -2092,7 +2068,7 @@ body[data-view="galeria"] {
 
 .sobre-title {
   font-family: var(--font-display);
-  font-size: clamp(38px, 4.4vw, 64px);
+  font-size: clamp(30px, 3.4vw, 48px);
   font-weight: 700;
   line-height: 0.96;
   letter-spacing: -0.03em;
@@ -2103,13 +2079,13 @@ body[data-view="galeria"] {
 .sobre-right {
   display: flex;
   flex-direction: column;
-  gap: clamp(24px, 3.8vh, 42px);
+  gap: clamp(20px, 3vh, 34px);
   min-width: 0;
 }
 
 .sobre-lead {
   font-family: var(--font-display);
-  font-size: clamp(17px, 1.6vw, 24px);
+  font-size: clamp(14px, 1.3vw, 19px);
   font-weight: 400;
   line-height: 1.42;
   letter-spacing: -0.015em;
@@ -2127,7 +2103,7 @@ body[data-view="galeria"] {
 
 .sobre-strip {
   border-top: 1px solid rgba(17, 17, 17, 0.14);
-  padding: clamp(9px, 1.35vh, 15px) 0;
+  padding: clamp(8px, 1.15vh, 13px) 0;
   cursor: pointer;
   outline: none;
   transition: border-color 220ms ease;
@@ -2139,7 +2115,7 @@ body[data-view="galeria"] {
 
 .sobre-strip-title {
   font-family: var(--font-display);
-  font-size: clamp(20px, 2.2vw, 33px);
+  font-size: clamp(17px, 1.8vw, 26px);
   font-weight: 400;
   line-height: 1.15;
   letter-spacing: -0.025em;
@@ -2154,7 +2130,7 @@ body[data-view="galeria"] {
 
 .sobre-strip-desc {
   font-family: var(--font-display);
-  font-size: clamp(11.5px, 0.86vw, 13.5px);
+  font-size: clamp(10.5px, 0.78vw, 12.5px);
   font-weight: 400;
   line-height: 1.45;
   color: rgba(17, 17, 17, 0.62);
@@ -2187,6 +2163,8 @@ body[data-view="galeria"] {
   .sobre-stage {
     padding-top: 110px;
     padding-bottom: 110px;
+    padding-left: clamp(28px, 6vw, 48px);
+    padding-right: clamp(28px, 6vw, 48px);
     align-items: flex-start;
   }
 
@@ -2323,6 +2301,37 @@ body[data-view="galeria"] {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr 1fr;
   }
+}
+
+/* =========================================================
+   MARCO DEGRADAT (poster frame) — cicles individuals + sobre nosaltres
+   Vora: degradat gris fosc→taronja de la maqueta; interior: panell crema.
+   ========================================================= */
+.view-cicle-page,
+.view-sobre {
+  --frame-w: clamp(20px, 4.5vmin, 56px);
+  border: var(--frame-w) solid transparent;
+  background:
+    linear-gradient(#F2F0E5, #F2F0E5) padding-box,
+    radial-gradient(130% 80% at 90% 100%, rgba(243, 150, 105, 0.45), rgba(243, 150, 105, 0) 62%) border-box,
+    linear-gradient(180deg, #4E4C45 0%, #56544C 12%, #6E5243 24%, #A55C3E 38%, #D7683C 54%, #E87347 70%, #E77B4D 85%, #DC6B3E 100%) border-box;
+  /* Sota capes: evita qualsevol línia sub-píxel clara al vore del viewport */
+  background-color: #4E4C45;
+  background-size: auto;
+  background-repeat: no-repeat;
+}
+
+/* El peu de pàgina i el badge superior són fixed: desplaçats cap a
+   l'interior del marc (queden alineats amb el menú i els màrgens base) */
+.view-cicle-page .view-corner-footer,
+.view-sobre .view-corner-footer {
+  right: calc(var(--home-margin-x) + var(--frame-w));
+  bottom: calc(var(--home-margin-y) + var(--frame-w));
+}
+
+.view-sobre .entrades-top-right {
+  top: calc(var(--home-margin-y) + var(--frame-w));
+  right: calc(var(--home-margin-x) + var(--frame-w));
 }
 
 /* =========================================================
